@@ -1,6 +1,6 @@
 services:
   frontend:
-    image: dori-site:v1
+    image: dori-site:v2
     container_name: dori-web
     ports:
       - "8080:80"
