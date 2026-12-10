@@ -1,0 +1,14 @@
+services:
+  frontend:
+    image: dori-site:v1
+    container_name: dori-web
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+  api-service:
+    image: nginx:latest
+    container_name: dori-api
+    ports:
+      - "8081:80"
+    restart: unless-stopped
