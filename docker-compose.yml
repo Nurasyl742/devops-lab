@@ -18,6 +18,7 @@ services:
     restart: unless-stopped
 
   api-service:
-    image: nginx:latest
+    build: ./api
+    image: dori-api:rust
     container_name: dori-api
     restart: unless-stopped
