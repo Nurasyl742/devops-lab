@@ -3,26 +3,28 @@ name: DevOps Lab CI
 on:
   push:
     branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Кодты жүктеу
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Docker Compose конфигурациясын тексеру
+      - name: Validate Docker Compose config
         run: docker compose config -q
 
-      - name: Контейнерлерді жинау және іске қосу
-        run: docker compose up -d --build
+      - name: Deploy and run integration checks
+        run: ./deploy.sh
 
-      - name: Сайт пен API жұмысын автоматты тексеру
+      - name: Verify Rust API JSON payload
         run: |
-          sleep 2
-          curl -f http://localhost:8080
-          curl -f http://localhost:8080/api/
+          response=$(curl -sf http://localhost:8080/api/)
+          echo "API Response: $response"
+          echo "$response" | grep -q '"language":"rust"'
 
-      - name: Контейнерлерді тазалау
+      - name: Tear down containers
         if: always()
-        run: docker compose down
+        run: docker compose down -v
