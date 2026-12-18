@@ -39,6 +39,8 @@ services:
     build: ./api
     image: dori-api:rust
     container_name: dori-api
+    volumes:
+      - ./data:/data
     healthcheck:
       test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/80"]
       interval: 10s
@@ -51,3 +53,28 @@ services:
           cpus: "0.50"
           memory: 32M
     restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: dori-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+    restart: unless-stopped
+
+volumes:
+  pgdata:
